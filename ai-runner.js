@@ -71,11 +71,10 @@ export function buildPromptConfig(tools, { forceToolCall = false } = {}) {
 
 function isRetryableOrModelFailure(err) {
   const msg = String(err?.message || err || '').toLowerCase();
-  return (
-    /429|500|502|503|504|quota|rate|resource_exhausted|overloaded|unavailable|timeout|network|fetch|not found|404/.test(
-      msg,
-    ) || true
-  );
+  if (/api_key_invalid|api key not valid|invalid api key|permission_denied|\b401\b|\b403\b/.test(msg)) {
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -117,7 +116,6 @@ export async function runPromptPipeline({
   const backupEnabled = settings?.backupMatcherEnabled !== false;
 
   const candidateModels = [...new Set([settings?.model, ...(settings?.fallbackModels || [])].filter(Boolean))];
-  const executedCalls = [];
   let lastError = '';
 
   if (settings?.apiKey && candidateModels.length > 0) {
@@ -149,6 +147,7 @@ export async function runPromptPipeline({
           continue;
         }
         onLog(`⚠️ Model "${model}" failed: ${lastError}`);
+        if (!isRetryableOrModelFailure(err)) break;
       }
     }
   } else {
@@ -169,16 +168,17 @@ export async function runPromptPipeline({
         );
         const formatted = formatResult(result);
         onLog(`Tool "${match.tool.name}" result (via backup): ${formatted}`);
-        executedCalls.push({
-          name: match.tool.name,
-          args: match.inputArgs,
-          result: formatted,
-        });
         return {
           ok: true,
           via: 'backup',
           model: null,
-          toolCalls: executedCalls,
+          toolCalls: [
+            {
+              name: match.tool.name,
+              args: match.inputArgs,
+              result: formatted,
+            },
+          ],
           resultText: formatted,
           notice: lastError ? `Executed via WebMCP backup (${lastError})` : 'Executed via WebMCP backup',
         };

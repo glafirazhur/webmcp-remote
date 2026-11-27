@@ -401,11 +401,6 @@ function setElementValueReactSafe(el, value) {
 async function runDomStep(step, args) {
   const type = step.type;
   const selector = interpolateTemplate(step.selector || '', args);
-  if (type === 'wait') {
-    const ms = Math.min(10000, Math.max(0, Number(step.ms) || 200));
-    await new Promise((r) => setTimeout(r, ms));
-    return `waited ${ms}ms`;
-  }
   if (type === 'click') {
     const el = querySelectorDeep(selector);
     if (!el) throw new Error(`Element not found for selector "${selector}"`);
@@ -467,14 +462,6 @@ function buildCustomToolDefinition(tool) {
             args,
           );
           return JSON.stringify(items);
-        }
-        case 'multi_step_dom': {
-          const outputs = [];
-          for (const step of cfg.steps || []) {
-            outputs.push(await runDomStep(step, args));
-          }
-          const last = outputs.at(-1);
-          return typeof last === 'string' ? last : JSON.stringify(outputs);
         }
         case 'mock_response':
           return interpolateTemplate(cfg.mockValue ?? '{"ok": true}', args);

@@ -157,7 +157,7 @@ function handleHostMessage(msg) {
     return;
   }
   if (msg.type === 'PROMPT_LOG') {
-    if (msg.source === 'phone') {
+    if (msg.source === 'phone' && !String(msg.text || '').startsWith('User prompt:')) {
       addLog(msg.text);
     }
     return;

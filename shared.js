@@ -3,14 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export const MODEL_LIST = [
-  'gemini-3.5-flash',
-  'gemini-3-flash-preview',
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-3.6-flash',
-];
-
 export const STORAGE_KEYS = {
   SETTINGS: 'webmcpSettings',
   CUSTOM_TOOLS: 'webmcpCustomTools',
@@ -24,7 +16,6 @@ export const DEFAULT_SETTINGS = {
   forceToolCall: true,
   singleCommandMode: true,
   backupMatcherEnabled: true,
-  suggestUserPrompt: true,
   autoVideoTools: true,
   remoteEnabled: false,
   remoteAppUrl: 'https://glafirazhur.github.io/webmcp-remote/remote/',

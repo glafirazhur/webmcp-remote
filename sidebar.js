@@ -32,7 +32,6 @@ const traceBtn = document.getElementById('traceBtn');
 const promptResults = document.getElementById('promptResults');
 const advancedSection = document.getElementById('advancedSection');
 const micBtn = document.getElementById('micBtn');
-const suggestUserPromptCheckbox = document.getElementById('suggestUserPromptCheckbox');
 const fastWebMcpCheckbox = document.getElementById('fastWebMcpCheckbox');
 const forceToolCallCheckbox = document.getElementById('forceToolCallCheckbox');
 const singleCommandCheckbox = document.getElementById('singleCommandCheckbox');
@@ -235,7 +234,6 @@ function syncSettingsUI() {
   singleCommandCheckbox.checked = currentSettings.singleCommandMode !== false;
   backupMatcherCheckbox.checked = currentSettings.backupMatcherEnabled !== false;
   autoVideoToolsCheckbox.checked = currentSettings.autoVideoTools !== false;
-  suggestUserPromptCheckbox.checked = currentSettings.suggestUserPrompt !== false;
 
   remoteEnabledCheckbox.checked = Boolean(currentSettings.remoteEnabled);
   remoteAppUrlInput.value = currentSettings.remoteAppUrl || DEFAULT_SETTINGS.remoteAppUrl;
@@ -254,16 +252,16 @@ async function initState() {
   });
   currentSettings = { ...DEFAULT_SETTINGS, ...(state?.settings || {}) };
 
-  // Migrate legacy localStorage settings once if storage has no apiKey yet.
+  // Migrate legacy localStorage settings once if storage has no apiKey/model yet.
   const patch = {};
   if (!currentSettings.apiKey && (localStorage.apiKey || env?.apiKey)) {
     patch.apiKey = localStorage.apiKey || env.apiKey;
   }
-  if (localStorage.model && localStorage.model !== currentSettings.model) {
-    if (localStorage.model === 'gemini-2.5-flash') localStorage.model = 'gemini-3-flash-preview';
-    if (localStorage.model === 'gemini-3.1-flash-lite-preview') {
-      localStorage.model = 'gemini-3.1-flash-lite';
-    }
+  if (!state?.settings?.model && localStorage.model) {
+    let migratedModel = localStorage.model;
+    if (migratedModel === 'gemini-2.5-flash') migratedModel = 'gemini-3-flash-preview';
+    if (migratedModel === 'gemini-3.1-flash-lite-preview') migratedModel = 'gemini-3.1-flash-lite';
+    patch.model = migratedModel;
   }
   if (Object.keys(patch).length > 0) {
     await updateSettings(patch);
@@ -293,10 +291,6 @@ autoVideoToolsCheckbox.onchange = async () => {
   if (tab?.id) {
     await chrome.tabs.sendMessage(tab.id, { action: 'SYNC_EXTENSION_TOOLS' }).catch(() => {});
   }
-};
-suggestUserPromptCheckbox.onchange = () => {
-  updateSettings({ suggestUserPrompt: suggestUserPromptCheckbox.checked });
-  advancedSection.hidePopover();
 };
 
 userPromptText.onkeydown = (event) => {
