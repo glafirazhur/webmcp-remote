@@ -138,8 +138,8 @@ class MicCapture {
       if (!(await chrome.offscreen.hasDocument())) {
         await chrome.offscreen.createDocument({
           url: 'offscreen.html',
-          reasons: ['USER_MEDIA'],
-          justification: 'Capture microphone for Gemini Live',
+          reasons: ['WEB_RTC', 'USER_MEDIA'],
+          justification: 'Capture microphone for Gemini Live and host WebRTC remote bridge',
         });
       }
 
@@ -168,7 +168,10 @@ class MicCapture {
     try {
       if (await chrome.offscreen.hasDocument()) {
         await chrome.runtime.sendMessage({ target: 'offscreen', type: 'stop-mic' }).catch(() => {});
-        await chrome.offscreen.closeDocument().catch(() => {});
+        const stored = await chrome.storage.local.get('webmcpSettings').catch(() => ({}));
+        if (!stored?.webmcpSettings?.remoteEnabled) {
+          await chrome.offscreen.closeDocument().catch(() => {});
+        }
       }
     } catch (err) {}
     if (this.listeningTimeout) clearTimeout(this.listeningTimeout);

@@ -53,7 +53,7 @@
       </div>
 
       <dialog id="advancedSection" popover autofocus>
-        <div class="menu-label">Gemini Model</div>
+        <div class="menu-label">Gemini Model (Primary)</div>
         <label class="model-option">
           <input type="radio" name="model" value="gemini-3-flash-preview">
           <span>Gemini 3 Flash Preview</span>
@@ -74,7 +74,27 @@
           <input type="radio" name="model" value="gemini-3.6-flash">
           <span>Gemini 3.6 Flash</span>
         </label>
-        <div class="menu-label">Advanced Options</div>
+        <div class="menu-label">Reliability &amp; WebMCP Options</div>
+        <label class="model-option">
+          <input type="checkbox" id="fastWebMcpCheckbox">
+          <span>1-Call Fast Mode (2x quota)</span>
+        </label>
+        <label class="model-option">
+          <input type="checkbox" id="forceToolCallCheckbox">
+          <span>Force WebMCP tool call</span>
+        </label>
+        <label class="model-option">
+          <input type="checkbox" id="singleCommandCheckbox">
+          <span>Fresh context per command</span>
+        </label>
+        <label class="model-option">
+          <input type="checkbox" id="backupMatcherCheckbox">
+          <span>4B backup if AI fails</span>
+        </label>
+        <label class="model-option">
+          <input type="checkbox" id="autoVideoToolsCheckbox">
+          <span>Auto-register Video Controls</span>
+        </label>
         <label class="model-option">
           <input type="checkbox" id="suggestUserPromptCheckbox">
           <span>Suggest user prompt</span>
@@ -83,7 +103,7 @@
 
       <div class="form-group">
         <button id="promptBtn" disabled>Send</button>
-        <button id="resetBtn" class="secondary" disabled>Reset</button>
+        <button id="resetBtn" class="secondary">Reset</button>
         <button id="apiKeyBtn" class="secondary">Set Gemini API key</button>
         <button id="traceBtn" class="secondary">Copy trace</button>
       </div>
@@ -104,7 +124,97 @@
         <button id="executeBtn">Execute Tool</button>
       </div>
 
+      <div id="toolTestMeta" class="test-meta"></div>
       <pre id="toolResults"></pre>
+      </div>
+
+      <h2 class="collapsible-header">Phone Remote (WiFi)</h2>
+      <div class="section-content">
+        <div class="remote-header-row">
+          <label class="inline-checkbox">
+            <input type="checkbox" id="remoteEnabledCheckbox">
+            <span>Enable Phone Remote (runs from startup)</span>
+          </label>
+          <span id="remoteStatusBadge" class="status-pill status-disconnected">Disconnected</span>
+        </div>
+
+        <div id="remotePairingPanel" class="remote-panel">
+          <div class="qr-wrap">
+            <canvas id="remoteQrCanvas" width="168" height="168"></canvas>
+          </div>
+          <div class="form-group">
+            <label for="remoteAppUrlInput">Phone Web App URL (HTTPS)</label>
+            <input id="remoteAppUrlInput" type="url" placeholder="https://glafirazhur.github.io/webmcp-remote/remote/">
+          </div>
+          <div class="form-group button-row">
+            <button id="copyPairingUrlBtn" class="secondary" type="button">Copy Pairing Link</button>
+            <button id="regeneratePairingBtn" class="secondary" type="button">New Code</button>
+          </div>
+          <div id="remoteErrorMsg" class="error-hint" hidden></div>
+        </div>
+      </div>
+
+      <h2 class="collapsible-header collapsed">Custom Imperative Tools</h2>
+      <div class="section-content is-hidden">
+        <div class="preset-row">
+          <span class="preset-label">Presets:</span>
+          <button type="button" class="secondary preset-btn" data-preset="click_button">Click Button</button>
+          <button type="button" class="secondary preset-btn" data-preset="read_element">Read Text</button>
+          <button type="button" class="secondary preset-btn" data-preset="fill_input">Fill Input</button>
+          <button type="button" class="secondary preset-btn" data-preset="mock_json">Mock JSON</button>
+        </div>
+
+        <div class="form-group">
+          <label for="customToolName">Tool Name</label>
+          <input id="customToolName" type="text" placeholder="e.g. click_next_episode">
+        </div>
+        <div class="form-group">
+          <label for="customToolDesc">Description (shown to Gemini)</label>
+          <input id="customToolDesc" type="text" placeholder="Clicks the next episode button">
+        </div>
+        <div class="form-group">
+          <label for="customToolUrlPattern">URL Pattern</label>
+          <input id="customToolUrlPattern" type="text" value="*://*/*">
+        </div>
+        <div class="form-group">
+          <label for="customToolActionType">Action Type</label>
+          <select id="customToolActionType">
+            <option value="click_element">Click Element</option>
+            <option value="read_text">Read Element Text / Attribute</option>
+            <option value="fill_input">Fill Input Field</option>
+            <option value="extract_list">Extract Matching List</option>
+            <option value="mock_response">Mock JSON / Text Response</option>
+          </select>
+        </div>
+        <div class="form-group" id="customToolSelectorGroup">
+          <label for="customToolSelector">CSS Selector (supports {{arg}})</label>
+          <input id="customToolSelector" type="text" placeholder="button.next, #submit">
+        </div>
+        <div class="form-group" id="customToolValueGroup">
+          <label for="customToolValue" id="customToolValueLabel">Value / Attribute / Mock Payload</label>
+          <textarea id="customToolValue" placeholder='e.g. {{value}} or {"ok": true}'></textarea>
+        </div>
+        <div class="form-group">
+          <label for="customToolInputSchema">Input Schema (JSON)</label>
+          <textarea id="customToolInputSchema">{"type": "object", "properties": {}}</textarea>
+        </div>
+        <div class="form-group">
+          <label for="customToolOutputSchema">Output Schema (optional JSON)</label>
+          <textarea id="customToolOutputSchema" placeholder="Optional JSON Schema for output validation"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="inline-checkbox">
+            <input type="checkbox" id="customToolReadOnly">
+            <span>Read-only hint (safe query tool)</span>
+          </label>
+        </div>
+        <div class="form-group button-row">
+          <button id="saveCustomToolBtn" type="button">Register &amp; Save Tool</button>
+          <button id="clearCustomToolBtn" class="secondary" type="button">Clear Form</button>
+        </div>
+        <div id="customToolFormMsg" class="error-hint" hidden></div>
+
+        <div id="customToolsList" class="custom-tools-list"></div>
       </div>
     </div>
     <script type="module" src="sidebar.js"></script>

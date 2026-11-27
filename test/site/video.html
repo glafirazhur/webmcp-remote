@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+ Copyright 2026 Google LLC
+ SPDX-License-Identifier: Apache-2.0
+-->
+
+<html>
+<head><title>Video Player Test</title></head>
+<body>
+  <h1>Demo Video Player</h1>
+  <video id="player" src="/test-media.wav" preload="auto" controls width="480" height="270"></video>
+  <button id="nextEpisodeBtn" type="button">Next Episode</button>
+  <p id="statusMsg">Idle</p>
+
+  <script>
+    const video = document.getElementById('player');
+    const setInitialTime = () => {
+      video.currentTime = 10;
+    };
+    if (video.readyState >= 1) {
+      setInitialTime();
+    } else {
+      video.addEventListener('loadedmetadata', setInitialTime, { once: true });
+    }
+
+    document.getElementById('nextEpisodeBtn').addEventListener('click', () => {
+      document.getElementById('statusMsg').textContent = 'Clicked Next Episode';
+    });
+  </script>
+</body>
+</html>

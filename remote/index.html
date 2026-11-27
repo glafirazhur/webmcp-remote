@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <title>WebMCP Phone Remote</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>WebMCP Remote</h1>
+        <p id="activeTabTitle" class="tab-title">Not connected to browser</p>
+      </div>
+      <div class="header-actions">
+        <span id="connBadge" class="badge badge-disconnected">Disconnected</span>
+        <button id="pairingToggleBtn" class="btn-ghost" type="button" aria-label="Pairing settings">⚙️</button>
+      </div>
+    </header>
+
+    <section id="pairingCard" class="card" hidden>
+      <h2>Pair with Computer</h2>
+      <p class="hint">Scan the QR code in the Chrome extension side panel, or paste the pairing link below.</p>
+      <div class="row">
+        <input id="pairingLinkInput" type="url" placeholder="https://.../#room=...&token=...">
+        <button id="connectLinkBtn" class="btn-primary" type="button">Connect</button>
+      </div>
+      <div class="row row-space">
+        <button id="reconnectBtn" class="btn-secondary" type="button">Reconnect</button>
+        <button id="forgetBtn" class="btn-danger" type="button">Forget Device</button>
+      </div>
+    </section>
+
+    <section id="videoBar" class="card video-card" hidden>
+      <div class="section-head">
+        <h2>Video Controls (WebMCP)</h2>
+        <button id="refreshVideoBtn" class="btn-ghost small" type="button">↻ State</button>
+      </div>
+      <div id="videoStateLine" class="video-state">Ready</div>
+      <div class="video-grid">
+        <button class="btn-control" data-tool="video_seek" data-args='{"offsetSeconds":-15}' type="button">⏪ 15s</button>
+        <button class="btn-control primary-ctrl" data-tool="video_play_pause" data-args='{"action":"toggle"}' type="button">⏯ Play / Pause</button>
+        <button class="btn-control" data-tool="video_seek" data-args='{"offsetSeconds":15}' type="button">15s ⏩</button>
+      </div>
+      <div class="video-subgrid">
+        <button id="muteToggleBtn" class="btn-chip" type="button">🔇 Mute</button>
+        <button class="btn-chip" data-tool="video_speed" data-args='{"playbackRate":1}' type="button">1x</button>
+        <button class="btn-chip" data-tool="video_speed" data-args='{"playbackRate":1.25}' type="button">1.25x</button>
+        <button class="btn-chip" data-tool="video_speed" data-args='{"playbackRate":1.5}' type="button">1.5x</button>
+        <button class="btn-chip" data-tool="video_speed" data-args='{"playbackRate":2}' type="button">2x</button>
+        <button class="btn-chip" data-tool="video_exit_fullscreen" data-args='{}' type="button">⛶ Exit FS</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Page WebMCP Tools (<span id="toolCount">0</span>)</h2>
+        <button id="refreshStateBtn" class="btn-ghost small" type="button">↻ Refresh</button>
+      </div>
+      <div id="toolsList" class="tools-chips">
+        <span class="muted">Waiting for active browser tab...</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Dictate Command</h2>
+        <label class="toggle-label">
+          <input id="autoSendCheckbox" type="checkbox" checked>
+          <span>Auto-send speech</span>
+        </label>
+      </div>
+
+      <textarea id="commandInput" rows="2" placeholder='Say or type e.g. "pause the video", "skip 30 seconds", "set speed to 1.5x"'></textarea>
+      <p id="speechHint" class="hint" hidden></p>
+
+      <div class="command-actions">
+        <button id="dictateBtn" class="btn-mic" type="button">🎤 Dictate</button>
+        <button id="sendBtn" class="btn-primary" type="button">Send</button>
+      </div>
+    </section>
+
+    <section class="card log-card">
+      <div class="section-head">
+        <h2>Activity</h2>
+        <button id="clearLogBtn" class="btn-ghost small" type="button">Clear</button>
+      </div>
+      <div id="activityLog" class="activity-log"></div>
+    </section>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

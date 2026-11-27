@@ -1,9 +1,13 @@
 {
+  "type": "module",
   "scripts": {
-    "postinstall": "npx esbuild ./node_modules/@google/genai/dist/web/index.mjs --bundle --format=esm --outfile=js-genai.js && rm -rf node_modules"
+    "build:deps": "mkdir -p remote && npx esbuild ./node_modules/@google/genai/dist/web/index.mjs --bundle --format=esm --outfile=js-genai.js && npx esbuild ./node_modules/peerjs/dist/bundler.mjs --bundle --format=esm --outfile=js-peer.js && cp js-peer.js remote/js-peer.js && cp ./node_modules/qrcode-generator/dist/qrcode.mjs js-qrcode.js",
+    "postinstall": "npm run build:deps && rm -rf node_modules"
   },
   "dependencies": {
-    "@google/genai": "^1.38.0"
+    "@google/genai": "^1.38.0",
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "esbuild": "^0.27.3"

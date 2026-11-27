@@ -530,3 +530,160 @@ dialog::backdrop {
     outline-color: #3b82f6;
   }
 }
+
+.test-meta {
+  font-size: 0.75rem;
+  color: #4b5563;
+  margin-bottom: 6px;
+}
+
+.remote-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.inline-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.inline-checkbox input {
+  width: auto;
+}
+
+.status-pill {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-disconnected {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.status-connecting,
+.status-reconnecting,
+.status-waiting {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-connected {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.qr-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.button-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preset-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.preset-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.preset-btn,
+.mini-btn {
+  padding: 4px 8px;
+  font-size: 0.6875rem;
+}
+
+.danger-btn {
+  color: #dc2626 !important;
+  outline-color: #dc2626 !important;
+}
+
+.error-hint {
+  color: #dc2626;
+  font-size: 0.75rem;
+  margin-bottom: 8px;
+}
+
+.custom-tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.custom-tool-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.75rem;
+}
+
+.custom-tool-item input[type='checkbox'] {
+  width: auto;
+}
+
+.custom-tool-info {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.custom-tool-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.empty-custom-tools {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-style: italic;
+}
+
+@media (prefers-color-scheme: dark) {
+  .test-meta {
+    color: #9ca3af;
+  }
+
+  .custom-tool-item {
+    background: #1e1e1e;
+    border-color: #404040;
+  }
+
+  .qr-wrap {
+    border-color: #404040;
+  }
+}

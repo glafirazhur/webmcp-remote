@@ -3,17 +3,120 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { RemotePeerBridge } from './remote-bridge.js';
+
 let ctx;
 let stream;
 let worklet;
 
-chrome.runtime.onMessage.addListener(async (message) => {
+// Persistent port keeps background service worker synchronized with offscreen WebRTC state.
+let bgPort = null;
+function ensurePort() {
+  if (bgPort) return bgPort;
+  try {
+    bgPort = chrome.runtime.connect({ name: 'offscreen-bridge' });
+    bgPort.onDisconnect.addListener(() => {
+      bgPort = null;
+      setTimeout(ensurePort, 1000);
+    });
+  } catch {
+    bgPort = null;
+  }
+  return bgPort;
+}
+ensurePort();
+
+const remoteBridge = new RemotePeerBridge({
+  onStatus: (statusInfo) => {
+    chrome.runtime
+      .sendMessage({
+        target: 'background',
+        type: 'remote-status',
+        ...statusInfo,
+      })
+      .catch(() => {});
+  },
+  onAuthenticated: () => {
+    chrome.runtime
+      .sendMessage({
+        target: 'background',
+        type: 'remote-get-state',
+      })
+      .then((state) => {
+        if (state) remoteBridge.sendToPhone({ type: 'STATE_SYNC', ...state });
+      })
+      .catch(() => {});
+  },
+  onCommand: async (cmd) => {
+    try {
+      if (cmd.type === 'PROMPT') {
+        const result = await chrome.runtime.sendMessage({
+          target: 'background',
+          type: 'remote-prompt',
+          id: cmd.id,
+          text: cmd.text,
+          fastMode: cmd.fastMode,
+          singleCommand: cmd.singleCommand,
+        });
+        remoteBridge.sendToPhone({ type: 'PROMPT_DONE', id: cmd.id, ...result });
+      } else if (cmd.type === 'EXECUTE_TOOL') {
+        const result = await chrome.runtime.sendMessage({
+          target: 'background',
+          type: 'remote-execute-tool',
+          id: cmd.id,
+          name: cmd.name,
+          inputArgs: cmd.inputArgs || {},
+          frameId: cmd.frameId ?? 0,
+        });
+        remoteBridge.sendToPhone({ type: 'TOOL_RESULT', id: cmd.id, ...result });
+      } else if (cmd.type === 'GET_STATE') {
+        const state = await chrome.runtime.sendMessage({
+          target: 'background',
+          type: 'remote-get-state',
+        });
+        if (state) remoteBridge.sendToPhone({ type: 'STATE_SYNC', ...state });
+      }
+    } catch (err) {
+      remoteBridge.sendToPhone({
+        type: 'ERROR',
+        id: cmd.id,
+        error: err?.message || String(err),
+      });
+    }
+  },
+});
+
+chrome.runtime.onMessage.addListener((message, _, sendResponse) => {
   if (message.target !== 'offscreen') return;
 
   if (message.type === 'start-mic') {
     startMic();
-  } else if (message.type === 'stop-mic') {
+    sendResponse({ ok: true });
+    return;
+  }
+  if (message.type === 'stop-mic') {
     stopMic();
+    sendResponse({ ok: true });
+    return;
+  }
+  if (message.type === 'start-remote') {
+    remoteBridge.start({ roomId: message.roomId, token: message.token });
+    sendResponse({ ok: true, status: remoteBridge.status });
+    return;
+  }
+  if (message.type === 'stop-remote') {
+    remoteBridge.stop();
+    sendResponse({ ok: true });
+    return;
+  }
+  if (message.type === 'get-remote-status') {
+    sendResponse({ status: remoteBridge.status, roomId: remoteBridge.roomId });
+    return;
+  }
+  if (message.type === 'push-to-phone') {
+    remoteBridge.sendToPhone(message.payload);
+    sendResponse({ ok: true });
+    return;
   }
 });
 

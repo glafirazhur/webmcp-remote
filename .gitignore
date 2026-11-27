@@ -1,5 +1,7 @@
 .env.json
 js-genai.js
+js-peer.js
+js-qrcode.js
 test/node_modules
 test/.cache
 test/.profile

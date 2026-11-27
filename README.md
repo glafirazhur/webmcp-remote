@@ -49,6 +49,27 @@ Install the extension directly via the [Chrome Web Store](https://chromewebstore
         * *Note:* The input must be valid JSON (e.g., `{"text": "hello world"}`).
     * Click **Execute Tool**.
 
+## Phone Remote (Shared WiFi, No Local Server)
+
+Control any active tab (including fullscreen `<video>` playback) from your phone over WiFi with **zero extra services running on your computer**:
+
+1. Open the extension side panel once, expand **Phone Remote (WiFi)**, and enable **Enable Phone Remote (runs from startup)**.
+2. Host the static `remote/` folder over HTTPS (for example via GitHub Pages at `https://<user>.github.io/<repo>/remote/`) and set **Phone Web App URL** if different.
+3. Scan the QR code with your phone and bookmark / Add to Home Screen.
+4. You can now **close the side panel** and watch fullscreen video — Chrome keeps the WebRTC connection alive in the background and executes dictated or quick-tap commands directly through WebMCP.
+
+## Custom Imperative Tools & Video Controls
+
+* **Built-in Video Controls:** Pages with `<video>` automatically receive `video_get_state`, `video_play_pause`, `video_seek`, `video_audio`, `video_speed`, and `video_exit_fullscreen` via `document.modelContext.registerTool()`.
+* **Custom Imperative Tools:** Open **Custom Imperative Tools** in the side panel to add, toggle, edit, and test CSP-safe DOM/mock tools (`click_element`, `read_text`, `fill_input`, `extract_list`, `mock_response`) with `inputSchema` / `outputSchema` validation.
+
+## Testing
+
+```bash
+npm install
+cd test && npm install && npm test
+```
+
 ## Disclaimer
 
 This is not an officially supported Google product. This project is not
